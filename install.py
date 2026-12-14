@@ -7,6 +7,7 @@ try:
     import os
     import sys
     import glob
+    import io
     import json
     import shutil
     import zipfile
@@ -16,31 +17,15 @@ try:
 except:
     SUPPORTED_PYTHON = False
 
-# this plugin requires IDA 7.6 or newer
+# IDA 9.0 introduced plugin directory descriptors.
 try:
     import ida_pro
     import ida_diskio
     import ida_loader
     IDA_GLOBAL_SCOPE = sys.modules['__main__']
-    SUPPORTED_IDA = ida_pro.IDA_SDK_VERSION >= 760
+    SUPPORTED_IDA = ida_pro.IDA_SDK_VERSION >= 900
 except:
     SUPPORTED_IDA = False
-
-#
-# XXX/NOTE: older versions of IDA have compatability issues with newer
-# versions of Python. if the user is running IDA 8.2 or below and Python 3.11
-# or above, we will not proceed with installation.
-#
-#   https://hex-rays.com/products/ida/news/8_2sp1/
-#   https://github.com/gaasedelen/patching/issues/10
-#   https://github.com/gaasedelen/patching/issues/16
-#   ...
-#
-
-if SUPPORTED_IDA and ida_pro.IDA_SDK_VERSION < 830:
-    SUPPORTED_PYTHON = sys.version_info[0] == 3 and sys.version_info[1] < 11
-    if not SUPPORTED_PYTHON:
-        print("[i] IDA 8.2 and below do not support Python 3.11 and above")
 
 # is this deemed to be a compatible environment for the plugin to load?
 SUPPORTED_ENVIRONMENT = bool(SUPPORTED_IDA and SUPPORTED_PYTHON)
@@ -50,7 +35,7 @@ SUPPORTED_ENVIRONMENT = bool(SUPPORTED_IDA and SUPPORTED_PYTHON)
 #------------------------------------------------------------------------------
 
 PLUGIN_NAME = 'Patching'
-PLUGIN_URL = 'https://api.github.com/repos/gaasedelen/patching/releases/latest'
+PLUGIN_URL = 'https://api.github.com/repos/blue-devil/patching/releases/latest'
 
 def install_plugin():
     """
@@ -61,6 +46,9 @@ def install_plugin():
     # ensure the user plugin directory exists
     plugins_directory = os.path.join(ida_diskio.get_user_idadir(), 'plugins')
     Path(plugins_directory).mkdir(parents=True, exist_ok=True)
+    if os.path.isfile(os.path.join(plugins_directory, 'patching.py')):
+        print("[-] Move the old patching.py and its ida-plugin.json out of plugins/ before upgrading.")
+        return False
 
     # special handling to rename 'darwin' to macos (a bit more friendly)
     platform_name = sys.platform
@@ -93,17 +81,22 @@ def install_plugin():
     try:
         package_url = asset['browser_download_url']
         package_data = urllib.request.urlopen(package_url).read()
-        package_path = os.path.join(plugins_directory, package_name)
     except Exception as e:
         print("[-] Failed to download %s\nError: %s" % (package_url, e))
         return False
 
-    print("[*] Saving %s to disk..." % package_name)
+    # Reject legacy packages before unloading or replacing a working install.
     try:
-        with open(package_path, 'wb') as f:
-            f.write(package_data)
-    except:
-        print("[-] Failed to write to %s" % package_path)
+        archive = zipfile.ZipFile(io.BytesIO(package_data))
+        manifest = json.loads(archive.read('patching/ida-plugin.json'))
+        archive.getinfo('patching/main.py')
+        if manifest['plugin']['entryPoint'] != 'main.py' or any(
+            not name.startswith('patching/') or '..' in name.split('/') or '\\' in name
+            for name in archive.namelist()
+        ):
+            raise ValueError('Unexpected plugin layout')
+    except (zipfile.BadZipFile, KeyError, ValueError, TypeError):
+        print("[-] Expected an IDA 9 plugin package under patching/")
         return False
 
     patching_directory = os.path.join(plugins_directory, 'patching')
@@ -159,19 +152,13 @@ def install_plugin():
 
     print("[*] Unzipping %s..." % package_name)
     try:
-        with zipfile.ZipFile(package_path, "r") as zip_ref:
-            zip_ref.extractall(plugins_directory)
+        with archive:
+            archive.extractall(plugins_directory)
     except:
         print("[-] Failed to unzip %s to %s" % (package_name, plugins_directory))
         return False
 
     print("[+] %s %s installed successfully!" % (PLUGIN_NAME, release_tag))
-
-    # try and remove the downloaded zip (cleanup)
-    try:
-        os.remove(package_path)
-    except:
-        pass
 
     # do not attempt to load the newly installed plugin if we just updated
     if getattr(IDA_GLOBAL_SCOPE, 'RESTART_REQUIRED', False):
@@ -179,8 +166,10 @@ def install_plugin():
         return True
 
     # load the plugin if this was a fresh install
-    plugin_path = os.path.join(plugins_directory, 'patching.py')
-    ida_loader.load_plugin(plugin_path)
+    plugin_path = os.path.join(patching_directory, 'main.py')
+    if not ida_loader.load_plugin(plugin_path):
+        print("[-] Failed to load %s" % plugin_path)
+        return False
 
     # if a database appears open, force plugin core to load immediately
     if ida_loader.get_path(ida_loader.PATH_TYPE_IDB):

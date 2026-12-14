@@ -24,31 +24,26 @@ Special thanks to [Hex-Rays][04] for supporting the development of this plugin.
 
 ## Installation
 
-This plugin requires IDA 7.6 and Python 3. It supports Windows, Linux, and macOS.
+Patching requires IDA Pro 9.0+ and Python 3 on Windows, Linux, or macOS.
+For IDA 7.6–8.x, use the [v7.6 archive][05].
 
-*Please note, older versions of IDA (8.2 and below) are [not compatible][05] with Python 3.11 and above.*
+When upgrading from the old layout, move `plugins/patching.py` and its
+`plugins/ida-plugin.json` out of the plugins directory first.
 
 ### Easy Install
 
 Run the following line in the IDA console to automatically install the plugin:
 
-#### Windows / Linux
-
 ```python
-import urllib.request as r; exec(r.urlopen('https://github.com/gaasedelen/patching/raw/main/install.py').read())
-```
-
-#### macOS
-
-```python
-import urllib.request as r; exec(r.urlopen('https://github.com/gaasedelen/patching/raw/main/install.py', cafile='/etc/ssl/cert.pem').read())
+import urllib.request as r; exec(r.urlopen('https://github.com/blue-devil/patching/raw/main/install.py').read())
 ```
 
 ### Manual Install
 
 Alternatively, the plugin can be manually installed by downloading the
 distributable plugin package for your respective platform from the
-[releases][06] page and unzipping it to your plugins folder.
+[releases][06] page and unzipping it to your plugins folder. Restart IDA with
+`ida-plugin.json` and `main.py` directly inside `plugins/patching/`.
 
 It is __*strongly*__ recommended you install this plugin into IDA's user
 plugin directory:
@@ -175,5 +170,5 @@ would like them to be considered for a future release.
 [02]: https://github.com/gaasedelen/keystone
 [03]: https://github.com/keystone-engine/keystone
 [04]: https://hex-rays.com/
-[05]: https://hex-rays.com/products/ida/news/8_2sp1/
-[06]: https://github.com/gaasedelen/patching/releases
+[05]: https://github.com/blue-devil/patching/tree/v7.6
+[06]: https://github.com/blue-devil/patching/releases

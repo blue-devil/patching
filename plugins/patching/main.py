@@ -1,31 +1,19 @@
 #------------------------------------------------------------------------------
 # Plugin Preflight
 #------------------------------------------------------------------------------
-#
-#    the purpose of this 'preflight' is to test if the plugin is compatible
-#    with the environment it is being loaded in. specifically, these preflight
-#    checks are designed to be compatible with IDA 7.0+ and Python 2/3
-#
-#    if the environment does not meet the specifications required by the
-#    plugin, this file will gracefully decline to load the plugin without
-#    throwing noisy errors (besides a simple print to the IDA console)
-#
-#    this makes it easy to install the plugin on machines with numerous
-#    versions of IDA / Python / virtualenvs which employ a shared plugin
-#    directory such as the 'preferred' IDAUSR plugin directory...
-#
 
 import sys
+from pathlib import Path
 
 # this plugin requires Python 3
 SUPPORTED_PYTHON = sys.version_info[0] == 3
 
-# this plugin requires IDA 7.6 or newer
+# IDA 9.0 introduced plugin directory descriptors.
 try:
     import idaapi
     import ida_pro
     IDA_GLOBAL_SCOPE = sys.modules['__main__']
-    SUPPORTED_IDA = ida_pro.IDA_SDK_VERSION >= 760
+    SUPPORTED_IDA = ida_pro.IDA_SDK_VERSION >= 900
 except:
     SUPPORTED_IDA = False
 
@@ -39,6 +27,10 @@ if not SUPPORTED_ENVIRONMENT:
 #------------------------------------------------------------------------------
 
 if SUPPORTED_ENVIRONMENT:
+    # IDAPython adds the entry point's directory, not its package parent.
+    plugins_dir = str(Path(__file__).resolve().parent.parent)
+    if plugins_dir not in sys.path:
+        sys.path.append(plugins_dir)
     import patching
     from patching.util.python import reload_package
 

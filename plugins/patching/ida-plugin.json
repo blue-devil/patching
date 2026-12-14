@@ -2,10 +2,9 @@
   "IDAMetadataDescriptorVersion": 1,
   "plugin": {
     "name": "Patching",
-    "entryPoint": "patching.py",
+    "entryPoint": "main.py",
     "categories": ["api-scripting-and-automation"],
-    "logoPath": "logo.png",
-    "idaVersions": ">=7.6",
+    "idaVersions": ">=9.0",
     "description": "Interactive Binary Patching for IDA Pro",
     "version": "0.3.1"
   }

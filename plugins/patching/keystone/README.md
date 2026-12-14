@@ -18,5 +18,5 @@ not working and you're here reading this ;-)
 
 [01]: https://github.com/gaasedelen/keystone
 [02]: https://github.com/keystone-engine/keystone
-[03]: https://github.com/gaasedelen/patching/blob/main/.github/workflows/package-plugin.yaml
-[04]: https://github.com/gaasedelen/patching/releases
+[03]: https://github.com/blue-devil/patching/blob/main/.github/workflows/package-plugin.yaml
+[04]: https://github.com/blue-devil/patching/releases
