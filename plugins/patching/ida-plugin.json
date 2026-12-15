@@ -6,6 +6,6 @@
     "categories": ["api-scripting-and-automation"],
     "idaVersions": ">=9.0",
     "description": "Interactive Binary Patching for IDA Pro",
-    "version": "0.3.1"
+    "version": "0.4.1"
   }
 }

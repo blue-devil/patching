@@ -37,7 +37,7 @@ from patching.util.python import register_callback, notify_callback
 class PatchingCore(object):
 
     PLUGIN_NAME    = 'Patching'
-    PLUGIN_VERSION = '0.3.1'
+    PLUGIN_VERSION = '0.4.1'
     PLUGIN_AUTHORS = 'Markus Gaasedelen'
     PLUGIN_DATE    = '2026'
 

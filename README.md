@@ -18,6 +18,7 @@ Special thanks to [Hex-Rays][04] for supporting the development of this plugin.
 
 ## Releases
 
+* [v0.4](CHANGELOG.md) -- Single-folder installation for IDA Pro 9.0+
 * v0.3 -- Added Qt6 compatibility and added missing architectures
 * v0.2 -- Important bugfixes, IDA 9 compatibility
 * v0.1 -- Initial release

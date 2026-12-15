@@ -83,7 +83,7 @@ class PatchingPlugin(idaapi.plugin_t):
         addon.name = "Patching"
         addon.producer = "Markus Gaasedelen"
         addon.url = "https://github.com/gaasedelen/patching"
-        addon.version = "0.3.0.0"
+        addon.version = self.core.PLUGIN_VERSION + ".0"
         idaapi.register_addon(addon)
 
         # mark the plugin as loaded
